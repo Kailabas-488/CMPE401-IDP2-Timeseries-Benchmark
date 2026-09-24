@@ -1,6 +1,6 @@
 # Time-Series Modelling Benchmark: Transformer Classification & LSTM Forecasting
 
-> CMPE 401 Instructor-defined Project 2, UBC Okanagan · Author: **YOUR NAME** · Fall 2026
+> CMPE 401 Instructor-defined Project 2, UBC Okanagan · Author: Yi-An Su · Fall 2026
 
 <!--
 HOW TO USE THIS SKELETON
