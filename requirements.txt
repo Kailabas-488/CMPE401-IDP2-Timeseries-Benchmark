@@ -1,0 +1,7 @@
+# Colab already provides these; pins are minimums verified with TF 2.21 / Keras 3.15.
+tensorflow>=2.16
+keras>=3.0
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.7
+pytest>=7.0

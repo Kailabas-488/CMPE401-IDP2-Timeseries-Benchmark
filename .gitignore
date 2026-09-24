@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets (downloaded automatically, never committed)
+data/
+*.csv.zip
+jena_climate_2009_2016.csv
+FordA_*.tsv
+
+# Intermediate checkpoints (model.keras in each run folder is the kept artifact)
+*.weights.h5
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
