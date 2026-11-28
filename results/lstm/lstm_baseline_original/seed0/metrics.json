@@ -1,0 +1,34 @@
+{
+  "task": "lstm_forecasting",
+  "experiment": "lstm_baseline_original",
+  "seed": 0,
+  "protocol": "original",
+  "params": 5153,
+  "epochs_run": 7,
+  "best_epoch": 2,
+  "train_time_s": 880.4,
+  "sec_per_epoch": 125.77,
+  "final_train_loss": 0.10281127691268921,
+  "final_val_loss": 0.14116324484348297,
+  "best_val_loss": 0.13756492733955383,
+  "evaluated_weights": "final",
+  "label_lead_hours": 13.0,
+  "target_std_degC": 8.635015642805945,
+  "val": {
+    "mse_norm": 0.1411632380982272,
+    "rmse_degC": 3.2443218735981914,
+    "mae_degC": 2.5390703923127753
+  },
+  "val_naive": {
+    "persistence": {
+      "mse_norm": 0.4302406548386273,
+      "rmse_degC": 5.663942706369796,
+      "mae_degC": 4.394060176422874
+    },
+    "daily": {
+      "mse_norm": 0.15340836470409677,
+      "rmse_degC": 3.3821093799305157,
+      "mae_degC": 2.5909293463566314
+    }
+  }
+}

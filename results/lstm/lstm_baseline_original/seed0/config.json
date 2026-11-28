@@ -1,0 +1,36 @@
+{
+  "name": "lstm_baseline_original",
+  "description": "Exact reproduction of the official Keras example (timeseries_weather_forecasting): original train/val split, no test set, final-epoch weights.",
+  "data": {
+    "protocol": "original",
+    "split_fraction": 0.715,
+    "step": 6,
+    "past": 720,
+    "future": 72,
+    "feature_indices": [
+      0,
+      1,
+      5,
+      7,
+      8,
+      10,
+      11
+    ],
+    "clean_wind": false,
+    "shuffle_train": false
+  },
+  "model": {
+    "units": [
+      32
+    ],
+    "dropout": 0.0
+  },
+  "train": {
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "epochs": 10,
+    "patience": 5,
+    "restore_best_weights": false
+  },
+  "seed": 0
+}
