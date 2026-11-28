@@ -10,7 +10,8 @@ Folder layout for each run:
         model.keras    the trained model that was evaluated
 
 If `metrics.json` already exists, the run is skipped. A Colab session that
-disconnects halfway through a sweep can simply rerun the sweep cell.
+disconnects halfway through a sweep can simply rerun the sweep cell: finished
+runs come back with the repository and are not trained again.
 """
 
 from __future__ import annotations
@@ -118,11 +119,16 @@ def run_lstm(config: dict, seed: int, output_root, df: pd.DataFrame | None = Non
 
 
 def run_lstm_sweep(base_config: dict, experiments: dict, seeds, output_root,
-                   df: pd.DataFrame | None = None, verbose: int = 1) -> list[dict]:
+                   df: pd.DataFrame | None = None, verbose: int = 1,
+                   on_run_done=None) -> list[dict]:
     """Run every experiment (name -> dotted-key overrides) for every seed.
 
     Change ONE thing per experiment relative to `base_config`, so that any
     difference in the results can be attributed to that change.
+
+    on_run_done(name, seed) is called after each run that actually trained (not
+    for runs that were skipped). The notebooks use it to push each finished run
+    to GitHub straight away, so a lost connection costs one run at most.
     """
     if df is None:
         df = J.load_jena()
@@ -133,7 +139,10 @@ def run_lstm_sweep(base_config: dict, experiments: dict, seeds, output_root,
         cfg["overrides"] = overrides
         for seed in seeds:
             print(f"=== {name} | seed {seed} ===")
+            fresh = not (run_dir(output_root, "lstm", name, seed) / "metrics.json").exists()
             results.append(run_lstm(cfg, seed, output_root, df=df, verbose=verbose))
+            if fresh and on_run_done is not None:
+                on_run_done(name, seed)
     return results
 
 

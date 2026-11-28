@@ -70,8 +70,10 @@ two runs is the change being tested.
 
 ## 2. Quick start
 
-**Colab (recommended).** See [docs/colab_workflow.md](docs/colab_workflow.md) for the one-time setup.
-Then open a notebook, choose *Runtime → Change runtime type → T4 GPU*, and *Run all*.
+**VS Code + Colab server (recommended).** Open a notebook in VS Code, choose
+*Select Kernel → Colab → New Colab Server* (T4 GPU for notebook 01, CPU for 02 and 03), then
+*Run All*. The server clones this repo, and pushes each finished run back to GitHub.
+One-time setup: [docs/colab_workflow.md](docs/colab_workflow.md).
 
 **Local**
 ```bash
@@ -198,7 +200,7 @@ and test is reported once.
 ## 10. Reproducibility
 
 - Each run folder stores its resolved `config.json` (including the seed), `env.json` (library
-  versions, GPU), `history.csv`, `metrics.json` and `model.keras`.
+  versions, GPU or CPU, and the git commit of the code), `history.csv`, `metrics.json` and `model.keras`.
 - Seeds are set with `keras.utils.set_random_seed`. GPU kernels are not bit-exact, so
   results are reported as mean ± std over seeds rather than as single runs.
 - `tests/test_jena.py` checks that the data pipeline produces exactly the same windows
@@ -206,7 +208,7 @@ and test is reported once.
 
 | Environment | Value |
 |---|---|
-| Platform | Google Colab, ✏️ GPU |
+| Platform | Google Colab server via VS Code: ✏️ T4 GPU (notebook 01), CPU (02, 03) |
 | TensorFlow / Keras | ✏️ (from `env.json`) |
 
 ## 11. Limitations and future work

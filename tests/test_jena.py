@@ -126,3 +126,31 @@ def test_naive_baselines_perfect_on_constant_series():
     base = J.naive_baselines(data.val, data)
     assert base["persistence"]["mae_degC"] < 1e-6
     assert "daily" in base  # 792 - 144 = 648 = 108 * 6, so the 24 h lag is a sampled input step
+
+
+def test_shuffled_training_windows_keep_their_labels():
+    # shuffle_train changes the ORDER of the training windows, never which label belongs to which window
+    n = 8000
+    cfg = {**CFG["data"], "protocol": "holdout", "val_fraction": 0.1425, "shuffle_train": True}
+    data = J.make_jena_datasets(_index_df(n), cfg, batch_size=512, seed=0)
+    x_rows, y_rows = _rows(data.train, data)
+    np.testing.assert_array_equal(y_rows, x_rows[:, 0] + data.offset)
+    assert not np.all(np.diff(x_rows[:, 0]) > 0)                 # really shuffled
+    s, e = data.split_rows["train"]
+    assert x_rows.min() >= s and y_rows.max() < e
+    plain = J.make_jena_datasets(_index_df(n), {**cfg, "shuffle_train": False}, batch_size=512)
+    assert sorted(x_rows[:, 0]) == sorted(_rows(plain.train, plain)[0][:, 0])   # same set of windows
+    vx, _ = _rows(data.val, data)
+    assert np.all(np.diff(vx[:, 0]) > 0)                          # validation stays in time order
+
+
+def test_shorter_history_keeps_the_same_forecast_horizon():
+    # past = 288 rows (2 days) instead of 720 (5 days): fewer input steps, same 13 h lead
+    n = 8000
+    cfg = {**CFG["data"], "protocol": "holdout", "val_fraction": 0.1425, "past": 288}
+    data = J.make_jena_datasets(_index_df(n), cfg, batch_size=512)
+    assert data.sequence_length == 48 and data.label_lead_rows == 78
+    x_rows, y_rows = _rows(data.test, data)
+    np.testing.assert_array_equal(y_rows, x_rows[:, -1] + 78)
+    s, e = data.split_rows["test"]
+    assert x_rows.min() >= s and y_rows.max() < e

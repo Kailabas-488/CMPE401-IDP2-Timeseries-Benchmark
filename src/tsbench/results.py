@@ -48,6 +48,9 @@ def to_markdown(table: pd.DataFrame, digits: int = 4) -> str:
         cells = [str(name), str(int(row["n_seeds"]))]
         for m in metrics:
             mean, std = row[f"{m} (mean)"], row[f"{m} (std)"]
-            cells.append(f"{mean:.{digits}f}" + ("" if pd.isna(std) else f" ± {std:.{digits}f}"))
+            if float(mean).is_integer() and (pd.isna(std) or std == 0):
+                cells.append(f"{int(mean):,}")          # counts such as params, epochs
+            else:
+                cells.append(f"{mean:.{digits}f}" + ("" if pd.isna(std) else f" ± {std:.{digits}f}"))
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)

@@ -258,7 +258,7 @@ def predict_with_targets(model, dataset) -> tuple[np.ndarray, np.ndarray]:
     ys, ps = [], []
     for x, y in dataset:
         ys.append(y.numpy()[:, 0])
-        ps.append(model(x, training=False).numpy()[:, 0])
+        ps.append(np.asarray(model.predict_on_batch(x))[:, 0])  # compiled, so much faster than model(x)
     return np.concatenate(ys), np.concatenate(ps)
 
 

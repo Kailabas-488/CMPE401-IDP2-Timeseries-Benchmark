@@ -8,11 +8,11 @@ results/
 ├── transformer/<experiment>/seed<k>/
 └── lstm/<experiment>/seed<k>/
     ├── config.json    # resolved config incl. seed and overrides
-    ├── env.json       # TF/Keras versions, GPU, timestamp
+    ├── env.json       # TF/Keras versions, GPU or CPU, code commit, timestamp
     ├── history.csv    # per-epoch training/validation metrics
     ├── metrics.json   # numbers used in the README tables
     └── model.keras    # trained model (keras.models.load_model)
 ```
 
-In Colab, outputs go to `MyDrive/cmpe401_outputs/`. Copy that folder's contents here
-(or use the optional push cell in notebook 03) before committing.
+On a Colab server, each finished run is committed and pushed to GitHub automatically.
+On your computer, `git pull` brings them here. See docs/colab_workflow.md.

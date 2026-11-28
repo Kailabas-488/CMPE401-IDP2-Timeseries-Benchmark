@@ -18,6 +18,7 @@ def test_lstm_run_and_resume(jena_df, tmp_path):
         assert (out / f).exists(), f
     assert m["test"]["rmse_degC"] > 0 and "persistence" in m["test_naive"]
     assert json.loads((out / "config.json").read_text())["seed"] == 0
+    assert "code_commit" in json.loads((out / "env.json").read_text())
     # second call is skipped and returns the saved metrics
     assert run_lstm(cfg, seed=0, output_root=tmp_path, df=jena_df, verbose=0)["params"] == m["params"]
 
@@ -26,7 +27,13 @@ def test_sweep_and_summary(jena_df, tmp_path):
     cfg = load_config("configs/lstm/baseline_holdout.json")
     cfg["train"]["epochs"] = 1
     exps = {"baseline": {}, "units_16": {"model.units": [16]}}
-    run_lstm_sweep(cfg, exps, seeds=[0, 1], output_root=tmp_path, df=jena_df, verbose=0)
+    done = []
+    run_lstm_sweep(cfg, exps, seeds=[0, 1], output_root=tmp_path, df=jena_df, verbose=0,
+                   on_run_done=lambda name, seed: done.append((name, seed)))
+    assert done == [("baseline", 0), ("baseline", 1), ("units_16", 0), ("units_16", 1)]
+    run_lstm_sweep(cfg, exps, seeds=[0, 1], output_root=tmp_path, df=jena_df, verbose=0,
+                   on_run_done=lambda name, seed: done.append((name, seed)))
+    assert len(done) == 4                      # finished runs are skipped and not reported again
     runs = results.collect(tmp_path / "lstm")
     assert len(runs) == 4
     table = results.summarize(runs, ["val.rmse_degC", "test.rmse_degC"], order=list(exps))

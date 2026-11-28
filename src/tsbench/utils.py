@@ -72,8 +72,19 @@ def environment_info() -> dict:
         "numpy": np.__version__,
         "gpu": gpu_name,
         "on_colab": "COLAB_RELEASE_TAG" in os.environ,
+        "code_commit": _code_commit(),
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+
+
+def _code_commit() -> str | None:
+    """Git hash of the code that produced a run (None outside a git checkout)."""
+    try:
+        from .session import code_commit
+
+        return code_commit(Path(__file__).resolve().parents[2])
+    except Exception:
+        return None
 
 
 def save_json(obj: Any, path: str | os.PathLike) -> None:
