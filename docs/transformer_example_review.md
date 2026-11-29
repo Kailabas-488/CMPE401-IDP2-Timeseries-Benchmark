@@ -16,6 +16,7 @@ are covered by `tests/test_models.py`.
 
 - `configs/transformer/baseline.json` keeps the example's current code. Its run is kept as evidence.
 - `configs/transformer/channels_first.json` changes **only** the pooling, to reproduce the published run.
+  Result: 0.860 test accuracy (published: 0.862), as predicted before the run.
 - `configs/mlp/baseline.json` is the same classification head without the encoder.
 
 ## What is not claimed

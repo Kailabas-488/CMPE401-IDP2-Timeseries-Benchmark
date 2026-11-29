@@ -25,7 +25,8 @@ controlled, multi-seed benchmark of **three modifications** (Tasks 2 and 3).
 
 - **The Keras Transformer example, as currently published, cannot learn FordA:** 0.516 test accuracy,
   with every test series assigned to the same class. The accuracy shown on the page (0.862) comes from
-  an earlier version of the code. The cause is identified and covered by tests (section 6A).
+  an earlier version of the code. The cause is identified and covered by tests, and restoring the old
+  pooling reproduces the published level: 0.860 (section 6A).
 - **A plain MLP on the raw series reaches 0.870 ± 0.001** test accuracy (3 seeds), about the published level. The
   published result is therefore not evidence that attention helps on this task.
 
@@ -152,11 +153,11 @@ Adam (lr 1e-3), batch 256, 10 epochs, early stopping (patience 5).
 |---|---|---|---|---|
 | Notebook / config | – | 01 | 01b | `configs/mlp/baseline.json` |
 | Parameters | 93,130 | 29,258 | 93,130 | 64,386 |
-| Train accuracy | 0.946 | 0.514 | ✏️ | 0.939 ± 0.004 |
-| Validation accuracy | 0.846 | 0.508 | ✏️ | 0.870 ± 0.013 |
-| **Test accuracy** | **0.862** | **0.516** | ✏️ | **0.870 ± 0.001** |
-| Epochs run / best epoch | 150 / – | 17 / 7 | ✏️ | 150 / 148, 143, 150 |
-| Time per epoch | 6 s (GPU) | 16.5 s (T4) | ✏️ | 0.06 s (laptop CPU) |
+| Train accuracy | 0.946 | 0.514 | 0.947 | 0.939 ± 0.004 |
+| Validation accuracy | 0.846 | 0.508 | 0.845 | 0.870 ± 0.013 |
+| **Test accuracy** | **0.862** | **0.516** | **0.860** | **0.870 ± 0.001** |
+| Epochs run / best epoch | 150 / – | 17 / 7 | 141 / 131 | 150 / 148, 143, 150 |
+| Time per epoch | 6 s (GPU) | 16.5 s (T4) | 14.8 s (T4) | 0.06 s (laptop CPU) |
 
 The page's train and validation figures are its last epoch. Ours are at the best-validation epoch.
 Times are from different hardware and are not a speed comparison.
@@ -191,8 +192,13 @@ classifier head and is **not evidence that attention helps on FordA**. It is als
 attention cannot help: a Transformer that projects the input to more channels before the first block
 was not tested here, because Task 2 modifies the LSTM.
 
-> ✏️ After notebook 01b: fill in the `channels_first` column and state whether the expectation written
-> there before the run (about 0.86 test accuracy, encoder output = input + constant) held.
+**Check of this explanation.** Before running it, notebook 01b stated what to expect: about 0.86 test
+accuracy, and encoder blocks that only add a constant. Both held. Test accuracy was 0.860
+(published: 0.862), and encoder output minus input was −0.330 for every test series and time step, with a
+standard deviation of 2e-5. Both models with all 500 time steps at the classifier learn; the one with a
+single pooled value does not.
+
+![Transformer accuracy, channels_first](results/figures/transformer_channels_first_accuracy.png)
 
 Limits: one seed for each Transformer, three for the MLP. The MLP reached its best epoch at
 143–150 of 150, so it had not fully converged. Claims 1 and 2 are checked in
@@ -221,24 +227,65 @@ crossing a split boundary, and best-validation weights. Each modification change
 setting relative to this reference and runs over **3 seeds**. Choices are made on validation,
 and test is reported once.
 
-| # | Modification | Setting changed | Hypothesis |
+The hypotheses were committed in notebook 03 (commit `08cdd5a`) before any of its runs, and have not been
+edited since. `hidden_64` is a control: if a larger model had clearly won, the diagnosis behind the other
+three choices would have been wrong.
+
+| # | Modification | Setting changed | Hypothesis (validation RMSE against the baseline) |
 |---|---|---|---|
-| 1 | ✏️ | ✏️ | ✏️ |
-| 2 | ✏️ | ✏️ | ✏️ |
-| 3 | ✏️ | ✏️ | ✏️ |
+| 1 | `past_2days` | `data.past` 720 → 288 (5 → 2 days of input) | About the same, at a lower time per epoch |
+| 2 | `shuffle_train` | `data.shuffle_train` false → true | Lower: less correlated batches, steadier training |
+| 3 | `lr_3e-4` | `train.learning_rate` 1e-3 → 3e-4 | Lower, with a later best epoch |
+| 4 | `hidden_64` (control) | `model.units` [32] → [64] | No better: capacity is not what limits this model |
 
 ## 8. Task 3: benchmark summary
 
-> ✏️ TODO: paste the table printed by notebook 03 (mean ± std over seeds).
+Mean ± std over seeds 0, 1 and 2. Percentages are against `baseline`. All runs used the same code commit
+(`b56fb27`), TensorFlow 2.21 and Keras 3.13 on a Colab CPU.
 
-| experiment | seeds | val RMSE (°C) | test RMSE (°C) | test MAE (°C) | params | s / epoch |
-|---|---|---|---|---|---|---|
-| baseline | 3 | | | | 5,153 | |
-| … | | | | | | |
+| Experiment | Seeds | Val RMSE (°C) | Δ val | Test RMSE (°C) | Δ test | Test MAE (°C) | Params | s / epoch | Best epoch (seeds 0, 1, 2) |
+|---|---|---|---|---|---|---|---|---|---|
+| `baseline` | 3 | 3.251 ± 0.031 | – | 3.102 ± 0.025 | – | 2.431 ± 0.024 | 5,153 | 100 | 2, 2, 10 |
+| `past_2days` | 3 | 3.084 ± 0.029 | -5.1 % | 2.947 ± 0.033 | -5.0 % | 2.311 ± 0.034 | 5,153 | 64 | 10, 8, 9 |
+| `shuffle_train` | 3 | 2.844 ± 0.023 | -12.5 % | 2.566 ± 0.024 | -17.3 % | 2.021 ± 0.021 | 5,153 | 109 | 2, 1, 1 |
+| `lr_3e-4` | 3 | 2.914 ± 0.010 | -10.4 % | 2.691 ± 0.009 | -13.3 % | 2.118 ± 0.007 | 5,153 | 96 | 10, 10, 8 |
+| `hidden_64` | 3 | 3.336 ± 0.132 | +2.6 % | 3.187 ± 0.184 | +2.7 % | 2.502 ± 0.131 | 18,497 | 190 | 1, 10, 2 |
+| *Naive: same time yesterday* | – | *3.503* | | *3.261* | | | | | |
+| *Naive: persistence* | – | *5.915* | | *5.407* | | | | | |
 
 ![Benchmark](results/figures/lstm_benchmark_val_rmse.png)
 
-> ✏️ TODO: analysis per modification: result vs. std, cost, interpretation.
+**Findings, by validation RMSE**
+
+- **`shuffle_train` is best** (2.844 ± 0.023 °C, -12.5 %): hypothesis supported.
+  It costs nothing in parameters and about 9 % more time per epoch. Its best epoch is 1 or 2, so it reaches
+  its minimum almost immediately. The result does not show *why* it helps: "steadier training" is the
+  proposed explanation, not something measured here.
+- **`lr_3e-4`** (2.914 ± 0.010 °C, -10.4 %): hypothesis supported. Two of three seeds
+  were best at the last epoch allowed (10), so this is an upper bound on its error. Its gap to
+  `shuffle_train` (0.07 °C) should not be read as a ranking.
+- **`past_2days`** (3.084 ± 0.029 °C, -5.1 %): **hypothesis wrong.** It predicted about the
+  same error; the error fell by 0.17 °C, several times the seed std. It is also the cheapest per epoch
+  (64 s against 100 s). Its windows differ from the others by under 1 %.
+- **`hidden_64`** (3.336 ± 0.132 °C, +2.6 %): hypothesis supported, in the sense that it is
+  not better. Its seeds disagree widely (validation RMSE 3.45, 3.19, 3.37), so it is not clearly worse either.
+  It costs 3.6 times the parameters and 1.9 times the time per epoch.
+- **Every modified model and the baseline beat the naive forecasts on validation.** The baseline does so by
+  7.2 % against "same time yesterday", `shuffle_train` by 18.8 %.
+- **The baseline is less stable than one seed suggests:** seeds 0 and 1 were best at epoch 2, seed 2 at epoch 10.
+  Notebook 02's single run should not be over-interpreted.
+
+Conclusions for the three main changes agree between validation and test; test errors are lower throughout
+because the test period is easier (the naive forecast also improves there). Choices were made on validation.
+
+**Limits**
+
+- Notebook 02's validation period covers the rows of both the validation and test splits used here, and its
+  loss curve informed the choice of experiments, so the test set is not fully independent of that choice.
+- Test scores were visible while the sweep ran. No setting, hypothesis or experiment was changed in response.
+- ± is the spread over 3 training seeds on one time period. It says nothing about other years.
+- Training stopped at 10 epochs, which limits `lr_3e-4` most and may also have limited `past_2days` (best
+  epochs 10, 8, 9) and baseline seed 2. Combining the modifications was not tested.
 
 ## 9. Task 4: questions
 
