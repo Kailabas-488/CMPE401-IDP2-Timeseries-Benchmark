@@ -6,7 +6,7 @@ are covered by `tests/test_models.py`.
 | # | Observation | Evidence |
 |---|---|---|
 | 1 | **The current code does not learn FordA.** Test accuracy 0.516; one class predicted for all 1,320 series. | `results/transformer/transformer_baseline/seed0/` |
-| 2 | **`channels_last` pooling leaves one value per series**, its mean. Each FordA series is standardized, so that mean is 0 (at most 1e-8). | tested (pooled value = series mean); mean checked on the FordA training set |
+| 2 | **`channels_last` pooling leaves one value per series**, its mean. Each FordA series is standardized, so that mean is 0 (about 1e-8 at most). | tested (pooled value = series mean); mean checked on the FordA training set |
 | 3 | **LayerNorm over one channel outputs a constant**, so attention and the feed-forward layers cannot affect the prediction beyond an offset. | tested; on the trained model of item 1, the offset has std 2e-5 over the test set. Control: with 2 channels the attention gradient is non-zero (0.28) |
 | 4 | **The published output comes from different code.** Page summary: 93,130 parameters, pooled shape (None, 500). Current code: 29,258 and (None, 1). | tested (both parameter counts); commit `a52a1c5f` (Jan 2024) changed the pooling and not the output |
 | 5 | **A plain MLP on the raw series reaches the published level.** Test 0.870 ± 0.001 over 3 seeds, against 0.862 on the page. | `results/mlp/mlp_baseline/` |
