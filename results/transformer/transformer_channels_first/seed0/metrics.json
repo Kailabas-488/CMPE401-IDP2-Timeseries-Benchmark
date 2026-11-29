@@ -1,0 +1,24 @@
+{
+  "task": "transformer_classification",
+  "experiment": "transformer_channels_first",
+  "seed": 0,
+  "params": 93130,
+  "epochs_run": 141,
+  "best_epoch": 131,
+  "train_time_s": 2094.2,
+  "sec_per_epoch": 14.85,
+  "train_acc_at_best": 0.9472222328186035,
+  "val_acc_at_best": 0.844660222530365,
+  "test_loss": 0.34555625915527344,
+  "test_acc": 0.8598484992980957,
+  "confusion_matrix": [
+    [
+      593,
+      88
+    ],
+    [
+      97,
+      542
+    ]
+  ]
+}
