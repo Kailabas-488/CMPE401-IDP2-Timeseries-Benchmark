@@ -136,6 +136,8 @@ def _setup_cell(name):
 def test_all_notebooks_share_one_setup_cell():
     a, b, c = (_setup_cell(n) for n in ("01_transformer_baseline.ipynb", "02_lstm_baseline.ipynb", "03_lstm_experiments.ipynb"))
     assert a.replace("needs_gpu=True", "needs_gpu=False") == b == c
+    d = _setup_cell("01b_transformer_channels_first.ipynb")
+    assert d == a                       # also a GPU notebook
     assert "userdata" not in b          # Colab Secrets do not work from VS Code
     assert "drive.mount" not in b
 

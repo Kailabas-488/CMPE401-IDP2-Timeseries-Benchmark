@@ -24,7 +24,7 @@ import pandas as pd
 
 from . import jena as J
 from .forda import load_forda
-from .models import build_lstm_forecaster, build_transformer_classifier
+from .models import build_lstm_forecaster, build_mlp_classifier, build_transformer_classifier
 from .utils import apply_overrides, environment_info, save_json, set_seed
 
 
@@ -146,15 +146,28 @@ def run_lstm_sweep(base_config: dict, experiments: dict, seeds, output_root,
     return results
 
 
-# -------------------------------------------------------------------- Transformer
+# ------------------------------------------------------- FordA classifiers (Transformer, MLP)
 
 
 def run_transformer(config: dict, seed: int, output_root, verbose: int = 1,
                     save_model: bool = True, force: bool = False, data=None) -> dict:
     """Train and evaluate one Transformer classification run on FordA."""
+    return _run_classifier("transformer", build_transformer_classifier, config, seed, output_root,
+                           verbose, save_model, force, data)
+
+
+def run_mlp(config: dict, seed: int, output_root, verbose: int = 1,
+            save_model: bool = True, force: bool = False, data=None) -> dict:
+    """Train and evaluate the attention-free MLP reference on FordA (same protocol)."""
+    return _run_classifier("mlp", build_mlp_classifier, config, seed, output_root,
+                           verbose, save_model, force, data)
+
+
+def _run_classifier(task: str, build, config: dict, seed: int, output_root, verbose: int,
+                    save_model: bool, force: bool, data) -> dict:
     import keras
 
-    out = run_dir(output_root, "transformer", config["name"], seed)
+    out = run_dir(output_root, task, config["name"], seed)
     if (out / "metrics.json").exists() and not force:
         if verbose:
             print(f"[skip] {out} already has metrics.json")
@@ -167,7 +180,7 @@ def run_transformer(config: dict, seed: int, output_root, verbose: int = 1,
     x_train, y_train, x_test, y_test = data if data is not None else load_forda(seed=seed)
     n_classes = len(np.unique(y_train))
 
-    model = build_transformer_classifier(x_train.shape[1:], n_classes, **cfg["model"])
+    model = build(x_train.shape[1:], n_classes, **cfg["model"])
     model.compile(
         loss="sparse_categorical_crossentropy",
         optimizer=keras.optimizers.Adam(learning_rate=tr["learning_rate"]),
@@ -190,7 +203,7 @@ def run_transformer(config: dict, seed: int, output_root, verbose: int = 1,
     val_losses = history.history["val_loss"]
     best = int(np.argmin(val_losses))
     metrics = {
-        "task": "transformer_classification",
+        "task": f"{task}_classification",
         "experiment": cfg["name"],
         "seed": seed,
         "params": int(model.count_params()),

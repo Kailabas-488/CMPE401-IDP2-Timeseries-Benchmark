@@ -5,7 +5,7 @@ import json
 import numpy as np
 
 from tsbench import results
-from tsbench.experiment import run_lstm, run_lstm_sweep, run_transformer
+from tsbench.experiment import run_lstm, run_lstm_sweep, run_mlp, run_transformer
 from tsbench.utils import load_config
 
 
@@ -60,3 +60,15 @@ def test_transformer_run(tmp_path):
     m = run_transformer(cfg, 0, tmp_path, verbose=0, data=(x, y, x[:16], y[:16]))
     assert 0 <= m["test_acc"] <= 1
     assert np.array(m["confusion_matrix"]).sum() == 16
+    assert m["task"] == "transformer_classification"
+
+
+def test_mlp_run(tmp_path):
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(64, 50, 1)).astype("float32")
+    y = (x[:, 0, 0] > 0).astype(int)
+    cfg = load_config("configs/mlp/baseline.json")
+    cfg["train"]["epochs"] = 2
+    m = run_mlp(cfg, 0, tmp_path, verbose=0, data=(x, y, x[:16], y[:16]))
+    assert m["task"] == "mlp_classification" and 0 <= m["test_acc"] <= 1
+    assert (tmp_path / "mlp" / "mlp_baseline" / "seed0" / "model.keras").exists()
