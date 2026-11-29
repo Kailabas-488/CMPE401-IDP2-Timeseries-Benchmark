@@ -1,0 +1,40 @@
+{
+  "name": "shuffle_train",
+  "description": "Same model and training as the example, evaluated under the holdout protocol (train/val/test, no window crosses a split, best-val weights). Reference point for every improvement experiment.",
+  "data": {
+    "protocol": "holdout",
+    "split_fraction": 0.715,
+    "val_fraction": 0.1425,
+    "step": 6,
+    "past": 720,
+    "future": 72,
+    "feature_indices": [
+      0,
+      1,
+      5,
+      7,
+      8,
+      10,
+      11
+    ],
+    "clean_wind": false,
+    "shuffle_train": true
+  },
+  "model": {
+    "units": [
+      32
+    ],
+    "dropout": 0.0
+  },
+  "train": {
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "epochs": 10,
+    "patience": 5,
+    "restore_best_weights": true
+  },
+  "overrides": {
+    "data.shuffle_train": true
+  },
+  "seed": 2
+}
