@@ -17,10 +17,17 @@ This project reproduces, organizes, and improves on two official Keras time-seri
 | **A** | Classification | FordA (engine sensor) | Transformer encoder | [keras.io](https://keras.io/examples/timeseries/timeseries_classification_transformer/) |
 | **B** | Forecasting | Jena Climate (weather) | LSTM | [keras.io](https://keras.io/examples/timeseries/timeseries_weather_forecasting/) |
 
-Both baselines are reproduced (Task 1). The LSTM forecaster is then improved through a
+Both examples are run with their original code and settings (Task 1). For the Transformer, that code
+does **not** reach the published accuracy; section 6 explains why. The LSTM forecaster is then improved through a
 controlled, multi-seed benchmark of **three modifications** (Tasks 2 and 3).
 
 **Key findings**
+
+- **The Keras Transformer example, as currently published, cannot learn FordA:** 0.516 test accuracy,
+  with every test series assigned to the same class. The accuracy shown on the page (0.862) comes from
+  an earlier version of the code. The cause is identified and covered by tests (section 6A).
+- **A plain MLP on the raw series reaches 0.870 ± 0.001** test accuracy (3 seeds), about the published level. The
+  published result is therefore not evidence that attention helps on this task.
 
 > ✏️ TODO (write last): 3–4 bullets with your headline numbers, e.g. "the baseline LSTM
 > reaches X °C test RMSE vs Y °C for a naive forecast; modification Z improves this by …".
@@ -47,13 +54,14 @@ controlled, multi-seed benchmark of **three modifications** (Tasks 2 and 3).
 
 ```
 ├── notebooks/
-│   ├── 01_transformer_baseline.ipynb   # Task 1A: reproduce the Transformer example
+│   ├── 01_transformer_baseline.ipynb   # Task 1A: run the Transformer example's current code
+│   ├── 01b_transformer_channels_first.ipynb  # Task 1A: the version behind the published numbers
 │   ├── 02_lstm_baseline.ipynb          # Task 1B: reproduce the LSTM example + checks
 │   └── 03_lstm_experiments.ipynb       # Tasks 2–3: controlled improvement study
 ├── src/tsbench/                        # shared code used by every notebook
 │   ├── forda.py        # FordA loading (as in the example)
 │   ├── jena.py         # Jena windows, split protocols, naive baselines, data checks
-│   ├── models.py       # Transformer + configurable LSTM builders
+│   ├── models.py       # Transformer, MLP reference and configurable LSTM builders
 │   ├── experiment.py   # one run = one (config, seed) → results folder
 │   ├── results.py      # aggregate runs → mean ± std tables
 │   └── plots.py        # figures used in this README
@@ -61,7 +69,7 @@ controlled, multi-seed benchmark of **three modifications** (Tasks 2 and 3).
 ├── scripts/run.py      # command-line runner (same code as the notebooks)
 ├── tests/              # pytest: data-pipeline correctness + end-to-end smoke tests
 ├── results/            # metrics, histories, trained models, figures (committed)
-└── docs/               # Colab workflow, review of the example code, experiment log
+└── docs/               # Colab workflow, reviews of both examples' code, experiment log
 ```
 
 Why a shared `src/` package rather than self-contained notebooks: every experiment then
@@ -71,7 +79,7 @@ two runs is the change being tested.
 ## 2. Quick start
 
 **VS Code + Colab server (recommended).** Open a notebook in VS Code, choose
-*Select Kernel → Colab → New Colab Server* (T4 GPU for notebook 01, CPU for 02 and 03), then
+*Select Kernel → Colab → New Colab Server* (T4 GPU for notebooks 01 and 01b, CPU for 02 and 03), then
 *Run All*. The server clones this repo, and pushes each finished run back to GitHub.
 One-time setup: [docs/colab_workflow.md](docs/colab_workflow.md).
 
@@ -83,6 +91,8 @@ python scripts/run.py lstm configs/lstm/baseline_original.json --seeds 0
 python scripts/run.py lstm configs/lstm/baseline_holdout.json --seeds 0 1 2 \
        --name hidden_64 --set model.units=[64]
 python scripts/run.py transformer configs/transformer/baseline.json --seeds 0
+python scripts/run.py transformer configs/transformer/channels_first.json --seeds 0
+python scripts/run.py mlp configs/mlp/baseline.json --seeds 0 1 2
 ```
 
 **Trained models.** Every run saves the evaluated model to
@@ -122,7 +132,9 @@ python scripts/run.py transformer configs/transformer/baseline.json --seeds 0
 ### A. Transformer classifier
 `Input(500, 1)` → 4 × [multi-head self-attention (4 heads, key dim 256) → dropout → LayerNorm
 → residual → Conv1D feed-forward (ff_dim 4) → LayerNorm → residual] → global average pooling
-→ Dense(128, ReLU) → Dropout(0.4) → Dense(2, softmax). **29,258 parameters.**
+→ Dense(128, ReLU) → Dropout(0.4) → Dense(2, softmax).
+**29,258 parameters** with the example's current pooling (`channels_last`), **93,130** with the pooling
+behind the published output (`channels_first`).
 Adam (lr 1e-4), batch 64, up to 150 epochs, early stopping (patience 10, best weights restored).
 
 ### B. LSTM forecaster
@@ -136,17 +148,56 @@ Adam (lr 1e-3), batch 256, 10 epochs, early stopping (patience 5).
 
 ### A. Transformer (FordA)
 
-| | Keras example (reported) | This reproduction |
-|---|---|---|
-| Train accuracy | ~0.95 | ✏️ |
-| Validation accuracy | ~0.84 | ✏️ |
-| Test accuracy | ~0.85 | ✏️ |
-| Epochs run / best epoch | – | ✏️ |
-| Time per epoch (GPU) | – | ✏️ |
+| | Keras page (logged output) | Current code (seed 0) | `channels_first` (seed 0) | MLP, no attention (3 seeds) |
+|---|---|---|---|---|
+| Notebook / config | – | 01 | 01b | `configs/mlp/baseline.json` |
+| Parameters | 93,130 | 29,258 | 93,130 | 64,386 |
+| Train accuracy | 0.946 | 0.514 | ✏️ | 0.939 ± 0.004 |
+| Validation accuracy | 0.846 | 0.508 | ✏️ | 0.870 ± 0.013 |
+| **Test accuracy** | **0.862** | **0.516** | ✏️ | **0.870 ± 0.001** |
+| Epochs run / best epoch | 150 / – | 17 / 7 | ✏️ | 150 / 148, 143, 150 |
+| Time per epoch | 6 s (GPU) | 16.5 s (T4) | ✏️ | 0.06 s (laptop CPU) |
+
+The page's train and validation figures are its last epoch. Ours are at the best-validation epoch.
+Times are from different hardware and are not a speed comparison.
 
 ![Transformer accuracy](results/figures/transformer_baseline_accuracy.png)
 
-> ✏️ TODO: observations.
+**The example's current code does not learn.** Early stopping ended the run after 17 epochs, and the
+loss never left 0.693 (= ln 2, a coin flip between two classes). All 1,320 test series were assigned to
+class 0, so the test accuracy of 0.516 is just the share of that class (681 / 1,320). More epochs or
+another seed cannot fix this, because two properties of the code remove the signal:
+
+1. **Pooling averages the signal away.** `GlobalAveragePooling1D(data_format="channels_last")` averages
+   over the 500 time steps and leaves one number per series. FordA series are standardized one by one,
+   so that number is 0 for every series (largest absolute mean in the training set: 1e-8). The
+   classifier head receives no information.
+2. **The encoder blocks add only a constant.** FordA has one channel, and `LayerNormalization`
+   normalizes over channels. Normalizing a single value gives 0, so each LayerNorm outputs its learned
+   bias, whatever attention computed. The attention weights receive no gradient. In our trained model,
+   encoder output minus input has a standard deviation of 2e-5 over the test set, against about 1 for
+   the data.
+
+**Why the page shows 0.862.** Its printed model summary has 93,130 parameters and a pooled shape of
+(None, 500), but the code above it builds 29,258 parameters. A January 2024 commit
+([a52a1c5](https://github.com/keras-team/keras-io/commit/a52a1c5f)) changed the pooling from
+`channels_first` to `channels_last`, and the output was not regenerated. `channels_first` averages over
+the single channel, so all 500 time steps reach the classifier.
+
+**What this says about attention.** `channels_first` repairs problem 1 but not problem 2: the model is
+in effect an MLP on the raw series plus a constant. Training that MLP directly, with the same head and
+training settings, gives 0.870 ± 0.001 test accuracy. The published accuracy therefore comes from the
+classifier head and is **not evidence that attention helps on FordA**. It is also not evidence that
+attention cannot help: a Transformer that projects the input to more channels before the first block
+was not tested here, because Task 2 modifies the LSTM.
+
+> ✏️ After notebook 01b: fill in the `channels_first` column and state whether the expectation written
+> there before the run (about 0.86 test accuracy, encoder output = input + constant) held.
+
+Limits: one seed for each Transformer, three for the MLP. The MLP reached its best epoch at
+143–150 of 150, so it had not fully converged. Claims 1 and 2 are checked in
+[tests/test_models.py](tests/test_models.py); details in
+[docs/transformer_example_review.md](docs/transformer_example_review.md).
 
 ### B. LSTM (Jena)
 

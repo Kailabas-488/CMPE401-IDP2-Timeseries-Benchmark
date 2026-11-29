@@ -17,6 +17,7 @@ notebooks, src/, README  ──git push──▶  code  ──clone / pull──
 | Notebook | Server | Expect | Why |
 |---|---|---|---|
 | `01_transformer_baseline` | **T4 GPU** | 15–20 min | Attention over 500 time steps. About 7 min per epoch on a 2-core CPU, for up to 150 epochs. |
+| `01b_transformer_channels_first` | **T4 GPU** | about 40 min | Same model with the pooling behind the published output, up to 150 epochs. |
 | `02_lstm_baseline` | **CPU** | about 15 min | 5,153 parameters. Much of each step is the data pipeline, which a GPU does not speed up. |
 | `03_lstm_experiments` | **CPU** | 4–5 h for all 15 runs | Same reason. Resumable, so it can be split over sittings. |
 
