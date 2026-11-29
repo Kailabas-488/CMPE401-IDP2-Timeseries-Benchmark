@@ -1,0 +1,17 @@
+{
+  "name": "mlp_baseline",
+  "description": "The Transformer's MLP head on the raw FordA series, without encoder blocks. Same training settings as configs/transformer/*.json.",
+  "model": {
+    "mlp_units": [
+      128
+    ],
+    "mlp_dropout": 0.4
+  },
+  "train": {
+    "learning_rate": 0.0001,
+    "batch_size": 64,
+    "epochs": 150,
+    "patience": 10,
+    "validation_split": 0.2
+  }
+}

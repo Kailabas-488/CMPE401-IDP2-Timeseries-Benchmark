@@ -1,0 +1,24 @@
+{
+  "task": "mlp_classification",
+  "experiment": "mlp_baseline",
+  "seed": 0,
+  "params": 64386,
+  "epochs_run": 150,
+  "best_epoch": 148,
+  "train_time_s": 9.2,
+  "sec_per_epoch": 0.06,
+  "train_acc_at_best": 0.9402777552604675,
+  "val_acc_at_best": 0.8765603303909302,
+  "test_loss": 0.31186074018478394,
+  "test_acc": 0.8704545497894287,
+  "confusion_matrix": [
+    [
+      603,
+      78
+    ],
+    [
+      93,
+      546
+    ]
+  ]
+}

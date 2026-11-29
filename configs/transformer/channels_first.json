@@ -1,0 +1,23 @@
+{
+  "name": "transformer_channels_first",
+  "description": "Keras example hyperparameters with channels_first pooling: the code version that produced the output published on the Keras page (93,130 parameters). Only the pooling differs from baseline.json.",
+  "model": {
+    "head_size": 256,
+    "num_heads": 4,
+    "ff_dim": 4,
+    "num_transformer_blocks": 4,
+    "mlp_units": [
+      128
+    ],
+    "dropout": 0.25,
+    "mlp_dropout": 0.4,
+    "pooling_data_format": "channels_first"
+  },
+  "train": {
+    "learning_rate": 0.0001,
+    "batch_size": 64,
+    "epochs": 150,
+    "patience": 10,
+    "validation_split": 0.2
+  }
+}
