@@ -7,7 +7,7 @@ the two.
 
 ```
 Your computer (VS Code)                 GitHub                       Colab server
-notebooks, src/, README  ──git push──▶  code  ──clone / pull──▶  /content/cmpe401-timeseries-benchmark
+notebooks, src/, README  ──git push──▶  code  ──clone / pull──▶  /content/CMPE401-IDP2-Timeseries-Benchmark
           ▲                                                              │ trains, writes results/
           └──────────git pull──────  results  ◀──push after every run────┘
 ```

@@ -159,7 +159,7 @@ def test_setup_cell_clones_the_repo_on_a_colab_server(tmp_path, monkeypatch, pri
     content = tmp_path / "content"
     content.mkdir()
     cell = _setup_cell("02_lstm_baseline.ipynb")
-    cell = cell.replace('GITHUB_REPO = "Kailabas-488/cmpe401-timeseries-benchmark"', 'GITHUB_REPO = "u/repo"')
+    cell = cell.replace('GITHUB_REPO = "Kailabas-488/CMPE401-IDP2-Timeseries-Benchmark"', 'GITHUB_REPO = "u/repo"')
     cell = cell.replace('Path("/content")', f'Path("{content}")')
     public_url = 'f"https://github.com/{GITHUB_REPO}.git"'
     token_url = """f"https://{os.environ['GITHUB_TOKEN']}@github.com/{GITHUB_REPO}.git\""""
