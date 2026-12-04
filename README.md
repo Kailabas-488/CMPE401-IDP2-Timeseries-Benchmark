@@ -1,6 +1,7 @@
 # Time-Series Modelling Benchmark: Transformer Classification and LSTM Forecasting
 
-> CMPE 401 Instructor-defined Project 2, UBC Okanagan · Yi-An Su · Fall 2026
+> CMPE 401 Instructor-defined Project 2
+> Name: Yi-An Su
 
 This project reproduces two official Keras time-series examples, investigates where they do and do not
 behave as published, and improves one of them in a small controlled benchmark.
