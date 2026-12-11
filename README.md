@@ -167,7 +167,9 @@ example does not add. Its cost grows with the square of the sequence length.
 | Time per epoch | 6 s (GPU) | 16.5 s (T4) | 14.8 s (T4) | 0.06 s (laptop CPU) |
 
 Transformer runs use seed 0. The page's train and validation values are from its last epoch; those of this
-repository are from the best-validation epoch. Times come from different hardware.
+repository are from the best-validation epoch. Times come from different hardware. The page's test accuracy is the last value
+of its evaluation progress bar (0.8617); the list that `evaluate` returns just below it reads 0.8432, so the page's
+output is not consistent with itself either.
 
 | Current code: no learning | `channels_first`: learns |
 |---|---|
